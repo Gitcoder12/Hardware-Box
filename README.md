@@ -196,3 +196,9 @@ KiCad, FreeCAD and OpenSCAD are mature authoring tools with established formats 
 
 ### Evidence, licensing and safety requirements
 Every design must include source, licence, revision, device model, provenance and authorization status. Validate dimensions, tolerances, material properties and electrical constraints before fabrication. Do not imply that arbitrary commercial hardware can be legally or safely cloned. This is a concept comparison, not a CAD capability or manufacturing-readiness assessment.
+
+---
+
+## Repository navigation
+
+[Alphabetical file index](FILE_INDEX.md)
