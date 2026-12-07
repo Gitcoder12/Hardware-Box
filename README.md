@@ -1,3 +1,23 @@
+
+<!-- BOOK-NAV-START -->
+## Contents
+
+| Chapter | Type |
+|---|---|
+| 01 · [AI-maintained project notes (secondary — 2026-11-13)](#ai-maintained-project-notes-secondary-2026-11-13) | Chapter |
+| 01 · [Engineering Audit & Handover — 2026-11-17](#engineering-audit-handover-2026-11-17) | Chapter |
+| 01 · [Confirmed findings](#confirmed-findings) | Section |
+| 01 · [Next actions](#next-actions) | Section |
+| 01 · [Examples Used](#examples-used) | Chapter |
+| 01 · [Comparison with Existing Open-Source Projects](#comparison-with-existing-open-source-projects) | Chapter |
+| 01 · [Where Hardware-Box is different](#where-hardware-box-is-different) | Section |
+| 01 · [Where established projects are stronger](#where-established-projects-are-stronger) | Section |
+| 01 · [Evidence, licensing and safety requirements](#evidence-licensing-and-safety-requirements) | Section |
+
+<!-- BOOK-NAV-END -->
+
+---
+
 Hardware-Box
 
 Universal Hardware Configuration, Cloning & Replication Platform
@@ -197,8 +217,3 @@ KiCad, FreeCAD and OpenSCAD are mature authoring tools with established formats 
 ### Evidence, licensing and safety requirements
 Every design must include source, licence, revision, device model, provenance and authorization status. Validate dimensions, tolerances, material properties and electrical constraints before fabrication. Do not imply that arbitrary commercial hardware can be legally or safely cloned. This is a concept comparison, not a CAD capability or manufacturing-readiness assessment.
 
----
-
-## Repository navigation
-
-[Alphabetical file index](FILE_INDEX.md)
