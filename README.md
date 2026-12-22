@@ -202,3 +202,8 @@ Every design must include source, licence, revision, device model, provenance an
 ## Repository navigation
 
 [Alphabetical file index](FILE_INDEX.md)
+
+
+## Hardware landscape and 3D printing
+
+See [Hardware types, brands and 3D printing](docs/HARDWARE_LANDSCAPE.md) for component categories, established and emerging manufacturers, printer brands and additive-manufacturing types. 3D printers make many physical parts but cannot print complete functioning electronics: chips, motors, sensors, batteries, displays and wiring need separate sourcing or manufacturing.
