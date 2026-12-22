@@ -207,3 +207,17 @@ Every design must include source, licence, revision, device model, provenance an
 ## Hardware landscape and 3D printing
 
 See [Hardware types, brands and 3D printing](docs/HARDWARE_LANDSCAPE.md) for component categories, established and emerging manufacturers, printer brands and additive-manufacturing types. 3D printers make many physical parts but cannot print complete functioning electronics: chips, motors, sensors, batteries, displays and wiring need separate sourcing or manufacturing.
+
+## Engineering magazines & research journals
+
+**Engineering and popular-science magazines**
+- [IEEE Spectrum](https://spectrum.ieee.org/) — electronics, semiconductors, robotics and engineering.
+- [Popular Mechanics](https://www.popularmechanics.com/) — practical mechanical engineering and manufacturing context.
+- [ASME Mechanical Engineering](https://www.asme.org/publications-submissions/magazines/mechanical-engineering) — mechanical design, manufacturing and applied engineering.
+
+**Peer-reviewed research**
+- [ASME Journal of Mechanical Design](https://asmedigitalcollection.asme.org/mechanicaldesign) — design methods and mechanical systems.
+- [Additive Manufacturing](https://www.sciencedirect.com/journal/additive-manufacturing) — additive processes, materials and qualification.
+- [Advanced Materials](https://onlinelibrary.wiley.com/journal/15214095) — materials science and engineering.
+
+**Evidence rule:** use manufacturer datasheets, licensed CAD and validated tolerances for actual replication. Articles are discovery sources, not fabrication specifications.
