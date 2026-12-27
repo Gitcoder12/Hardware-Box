@@ -4,7 +4,16 @@ These checks are arithmetic and range checks only. They do not model transients,
 thermal effects, PCB trace ampacity, regulation, isolation, EMC, or safety.
 """
 from __future__ import annotations
+
+import math
 from typing import Any
+
+
+def _as_finite_float(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    result = float(value)
+    return result if math.isfinite(result) else None
 
 
 def analyze_electrical(record: dict[str, Any]) -> dict[str, Any]:
@@ -33,11 +42,13 @@ def analyze_electrical(record: dict[str, Any]) -> dict[str, Any]:
 
     voltage = supply.get("voltage_v")
     current_limit = supply.get("current_limit_a")
-    voltage_valid = isinstance(voltage, (int, float)) and not isinstance(voltage, bool) and voltage > 0
-    if voltage is not None and not voltage_valid:
+    voltage_val = _as_finite_float(voltage)
+    voltage_f = voltage_val if voltage_val is not None and voltage_val > 0 else None
+    if voltage is not None and voltage_f is None:
         errors.append("electrical.supply.voltage_v must be a positive number")
-    current_limit_valid = isinstance(current_limit, (int, float)) and not isinstance(current_limit, bool) and current_limit > 0
-    if current_limit is not None and not current_limit_valid:
+    current_limit_val = _as_finite_float(current_limit)
+    current_limit_f = current_limit_val if current_limit_val is not None and current_limit_val > 0 else None
+    if current_limit is not None and current_limit_f is None:
         errors.append("electrical.supply.current_limit_a must be a positive number")
 
     total_current = 0.0
@@ -57,35 +68,39 @@ def analyze_electrical(record: dict[str, Any]) -> dict[str, Any]:
             continue
         if draw is None:
             complete_current = False
-        elif isinstance(draw, bool) or not isinstance(draw, (int, float)) or draw < 0:
-            errors.append(f"{prefix}.current_a must be a non-negative number")
-            complete_current = False
-            continue
         else:
-            total_current += float(draw) * qty
+            draw_f = _as_finite_float(draw)
+            if draw_f is None or draw_f < 0:
+                errors.append(f"{prefix}.current_a must be a non-negative number")
+                complete_current = False
+            else:
+                total_current += draw_f * qty
 
         vmin, vmax = load.get("voltage_min_v"), load.get("voltage_max_v")
-        if vmin is not None and (isinstance(vmin, bool) or not isinstance(vmin, (int, float)) or vmin < 0):
+        vmin_f = _as_finite_float(vmin)
+        vmax_f = _as_finite_float(vmax)
+        if vmin is not None and (vmin_f is None or vmin_f < 0):
             errors.append(f"{prefix}.voltage_min_v must be a non-negative number")
-        if vmax is not None and (isinstance(vmax, bool) or not isinstance(vmax, (int, float)) or vmax <= 0):
+            vmin_f = None
+        if vmax is not None and (vmax_f is None or vmax_f <= 0):
             errors.append(f"{prefix}.voltage_max_v must be a positive number")
-        if vmin is not None and vmax is not None and isinstance(vmin, (int, float)) and isinstance(vmax, (int, float)) and vmin > vmax:
+            vmax_f = None
+        if vmin_f is not None and vmax_f is not None and vmin_f > vmax_f:
             errors.append(f"{prefix}: voltage_min_v exceeds voltage_max_v")
-        if voltage_valid and vmin is not None and vmax is not None:
-            if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (vmin, vmax)):
-                ok = vmin <= voltage <= vmax
-                check(f"{name}_voltage", "pass" if ok else "fail",
-                      f"Declared supply {voltage:g} V vs load range {vmin:g}–{vmax:g} V.")
+        if voltage_f is not None and vmin_f is not None and vmax_f is not None:
+            ok = vmin_f <= voltage_f <= vmax_f
+            check(f"{name}_voltage", "pass" if ok else "fail",
+                  f"Declared supply {voltage_f:g} V vs load range {vmin_f:g}–{vmax_f:g} V.")
         elif vmin is not None or vmax is not None:
             check(f"{name}_voltage", "unknown", "Supply voltage or complete load voltage range is missing.")
 
     if voltage is not None and not any(c["name"].endswith("_voltage") for c in checks):
         check("voltage_domain", "unknown", "No complete load voltage ranges were available for comparison.")
-    if current_limit_valid:
+    if current_limit_f is not None:
         if complete_current:
-            ok = total_current <= float(current_limit)
+            ok = total_current <= current_limit_f
             check("current_budget", "pass" if ok else "fail",
-                  f"Estimated load current {total_current:.4g} A vs declared limit {float(current_limit):.4g} A.")
+                  f"Estimated load current {total_current:.4g} A vs declared limit {current_limit_f:.4g} A.")
         else:
             check("current_budget", "unknown", "At least one load current is missing; total current is incomplete.")
     elif current_limit is not None:
@@ -93,13 +108,13 @@ def analyze_electrical(record: dict[str, Any]) -> dict[str, Any]:
     else:
         check("current_budget", "unknown", "No supply current limit is declared; overload margin cannot be assessed.")
 
-    known_power = voltage_valid and complete_current
+    known_power = voltage_f is not None and complete_current
     return {
         "valid": not errors,
         "known": bool(supply and loads),
         "errors": errors,
         "checks": checks,
         "totals": {"estimated_current_a": round(total_current, 6) if complete_current and not errors else None,
-                   "estimated_power_w": round(float(voltage) * total_current, 6) if known_power and not errors else None},
+                   "estimated_power_w": round(voltage_f * total_current, 6) if known_power and voltage_f is not None and not errors else None},
         "disclaimer": "Arithmetic screening only. Not a schematic review, electrical safety assessment, thermal analysis, or certification.",
     }

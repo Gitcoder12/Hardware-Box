@@ -1,6 +1,10 @@
-import json, tempfile, unittest
+import json
+import tempfile
+import unittest
 from pathlib import Path
+
 from hardware_box.cli import main
+
 ROOT = Path(__file__).resolve().parents[1]
 
 class CLITests(unittest.TestCase):

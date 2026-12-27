@@ -1,8 +1,10 @@
 """Cross-check a KiCad BOM CSV against an exported XML netlist."""
 from __future__ import annotations
+
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
+
 from .kicad import inspect_kicad_netlist, parse_kicad_bom_csv
 from .kicad_native import inspect_kicad_native
 

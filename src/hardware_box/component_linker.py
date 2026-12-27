@@ -1,6 +1,8 @@
 """Resolve BOM entries against a local component catalog without guessing."""
 from __future__ import annotations
+
 from typing import Any
+
 from .catalog import get_component
 
 

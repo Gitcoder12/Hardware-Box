@@ -1,12 +1,19 @@
 """Portable, integrity-checked project bundles with path traversal protection."""
 from __future__ import annotations
-import hashlib, json, os, shutil, stat, zipfile
+
+import hashlib
+import json
+import re
+import shutil
+import stat
+import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 BUNDLE_NAME = "HARDWARE-BOX-BUNDLE.json"
 BUNDLE_VERSION = 1
 EXCLUDED_PARTS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache", ".hardware-box", "build", "dist", "node_modules"}
+_WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
 
 def _sha256(data: bytes) -> str:
@@ -27,7 +34,13 @@ def _sha256_stream(stream) -> tuple[str, int]:
 
 def _safe_rel(name: str) -> PurePosixPath:
     rel = PurePosixPath(name)
-    if rel.is_absolute() or not rel.parts or any(p in {"..", ""} for p in rel.parts) or "\\" in name:
+    if (
+        rel.is_absolute()
+        or not rel.parts
+        or any(p in {"..", ""} for p in rel.parts)
+        or "\\" in name
+        or bool(_WINDOWS_DRIVE_RE.match(name))
+    ):
         raise ValueError(f"Unsafe archive path: {name!r}")
     return rel
 
@@ -36,7 +49,7 @@ def create_bundle(root: str | Path, destination: str | Path) -> dict[str, Any]:
     base = Path(root).resolve(); output = Path(destination).resolve()
     if not base.is_dir(): raise NotADirectoryError(base)
     if output == base or base in output.parents: raise ValueError("Bundle destination must be outside the project root")
-    assets = []
+    assets: list[dict[str, Any]] = []
     for path in sorted(base.rglob("*")):
         rel = path.relative_to(base)
         if any(part in EXCLUDED_PARTS or part.endswith(".egg-info") for part in rel.parts) or path.is_symlink() or not path.is_file():
@@ -50,7 +63,8 @@ def create_bundle(root: str | Path, destination: str | Path) -> dict[str, Any]:
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         archive.writestr(BUNDLE_NAME, json.dumps(manifest, indent=2, sort_keys=True))
         for item in assets:
-            archive.write(base / Path(*PurePosixPath(item["path"]).parts), item["path"])
+            item_path = str(item["path"])
+            archive.write(base / Path(*PurePosixPath(item_path).parts), item_path)
     return {"bundle": str(output), "file_count": len(assets), "size_bytes": output.stat().st_size}
 
 

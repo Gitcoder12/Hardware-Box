@@ -1,5 +1,6 @@
 import unittest
-from hardware_box.tolerance import analyze_tolerance_stack, analyze_clearance_fit
+
+from hardware_box.tolerance import analyze_clearance_fit, analyze_tolerance_stack
 
 
 class ToleranceTests(unittest.TestCase):

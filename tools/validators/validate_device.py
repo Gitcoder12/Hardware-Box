@@ -1,8 +1,10 @@
 """Backward-compatible validator entry point."""
+import json
 import sys
 from pathlib import Path
+
 from hardware_box.validation import validate_device
-import json
+
 
 def validate(data): return validate_device(data)
 def main(argv=None):

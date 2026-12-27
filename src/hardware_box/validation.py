@@ -1,6 +1,9 @@
 """Strict validation for versioned Hardware-Box device records."""
 from __future__ import annotations
+
+import math
 import re
+
 from .electrical import analyze_electrical
 
 CATEGORIES = {"mobile", "computing", "entertainment", "electronics", "mechanical", "appliances", "other"}
@@ -10,6 +13,15 @@ OPTIONAL = {"schema_version", "electrical", "tags", "documents"}
 TOP_LEVEL = REQUIRED | OPTIONAL
 COMPONENT_FIELDS = {"name", "quantity", "part_number", "manufacturer", "specifications"}
 INTERFACE_FIELDS = {"name", "protocol", "connector", "pin_count", "direction", "voltage_min_v", "voltage_max_v", "current_max_a", "notes"}
+
+
+def _is_finite_non_negative(value: object) -> bool:
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+        and value >= 0
+    )
 
 
 def validate_device(data: object) -> list[str]:
@@ -62,9 +74,15 @@ def validate_device(data: object) -> list[str]:
                 for field in ("pin_count",):
                     if field in value and (type(value[field]) is not int or value[field] < 1): errors.append(f"{prefix}.{field}: expected positive integer")
                 for field in ("voltage_min_v", "voltage_max_v", "current_max_a"):
-                    if field in value and (isinstance(value[field], bool) or not isinstance(value[field], (int, float)) or value[field] < 0):
+                    if field in value and not _is_finite_non_negative(value[field]):
                         errors.append(f"{prefix}.{field}: expected non-negative number")
-                if all(k in value for k in ("voltage_min_v", "voltage_max_v")) and value["voltage_min_v"] > value["voltage_max_v"]:
+                if (
+                    "voltage_min_v" in value
+                    and "voltage_max_v" in value
+                    and _is_finite_non_negative(value["voltage_min_v"])
+                    and _is_finite_non_negative(value["voltage_max_v"])
+                    and value["voltage_min_v"] > value["voltage_max_v"]
+                ):
                     errors.append(f"{prefix}: voltage_min_v exceeds voltage_max_v")
                 if "direction" in value and (not isinstance(value["direction"], str) or value["direction"] not in {"input", "output", "bidirectional", "passive", "power_in", "power_out", "unknown"}):
                     errors.append(f"{prefix}.direction: unsupported direction")
@@ -81,7 +99,8 @@ def validate_device(data: object) -> list[str]:
             for key in ("source", "license"):
                 if not isinstance(provenance.get(key), str) or not provenance[key].strip():
                     errors.append(f"provenance.{key}: expected nonempty string")
-            if provenance.get("verification") not in LEVELS:
+            verification = provenance.get("verification")
+            if not isinstance(verification, str) or verification not in LEVELS:
                 errors.append(f"provenance.verification: expected one of {', '.join(sorted(LEVELS))}")
             for key in sorted(provenance.keys() - {"source", "license", "verification"}): errors.append(f"provenance.{key}: unknown field")
 

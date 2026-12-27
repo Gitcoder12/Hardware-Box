@@ -1,6 +1,8 @@
 """SQLite component catalog for reusable, traceable part records."""
 from __future__ import annotations
-import json, sqlite3
+
+import json
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +29,8 @@ def _validate(item: dict[str, Any]) -> None:
     for key in ("mpn", "manufacturer", "name"):
         if not isinstance(item.get(key), str) or not item[key].strip():
             raise ValueError(f"{key} must be a non-empty string")
-    if item.get("lifecycle_status", "unknown") not in {"active", "nrnd", "obsolete", "unknown"}:
+    lifecycle = item.get("lifecycle_status", "unknown")
+    if not isinstance(lifecycle, str) or lifecycle not in {"active", "nrnd", "obsolete", "unknown"}:
         raise ValueError("lifecycle_status must be active, nrnd, obsolete, or unknown")
     for key in ("specifications", "provenance"):
         if key in item and not isinstance(item[key], dict):

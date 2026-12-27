@@ -2,7 +2,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from hardware_box.audit import audit_project
+
 
 class ProjectAuditTests(unittest.TestCase):
     def test_audit_reports_valid_records(self):

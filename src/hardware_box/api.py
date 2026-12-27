@@ -1,13 +1,17 @@
 """Optional local-development REST API. Install with: pip install -e '.[api]'"""
 from __future__ import annotations
+
 import os
+import sqlite3
+
 from fastapi import FastAPI, HTTPException, Query
+
 from . import __version__
-from .registry import add_device, update_device, get_device, list_devices, delete_device
-from .validation import validate_device
+from .catalog import add_component, get_component, search_components
 from .compatibility import compare_devices
 from .electrical import analyze_electrical
-from .catalog import add_component, get_component, search_components
+from .registry import add_device, delete_device, get_device, list_devices, update_device
+from .validation import validate_device
 
 app = FastAPI(
     title="Hardware-Box API",
@@ -35,7 +39,7 @@ def create_device(record: dict):
         raise HTTPException(422, detail=errors)
     try:
         add_device(DB, record)
-    except Exception as exc:
+    except sqlite3.IntegrityError as exc:
         raise HTTPException(409, detail=str(exc)) from exc
     return record
 
@@ -96,7 +100,7 @@ def create_component(item: dict):
         add_component(CATALOG_DB, item)
     except ValueError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
-    except Exception as exc:
+    except sqlite3.IntegrityError as exc:
         raise HTTPException(409, detail=str(exc)) from exc
     return get_component(CATALOG_DB, item["mpn"])
 

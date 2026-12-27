@@ -1,5 +1,6 @@
 """Explainable documentation-readiness checks (not engineering certification)."""
 from __future__ import annotations
+
 from typing import Any
 
 from .supply_chain import analyze_supply_chain

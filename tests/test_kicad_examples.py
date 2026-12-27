@@ -1,8 +1,9 @@
 """Integration tests over the checked-in sample KiCad project."""
 import unittest
 from pathlib import Path
-from hardware_box.kicad_native import inspect_kicad_native
+
 from hardware_box.kicad_audit import audit_kicad_exports
+from hardware_box.kicad_native import inspect_kicad_native
 
 ROOT = Path(__file__).resolve().parents[1]
 

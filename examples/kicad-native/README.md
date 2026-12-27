@@ -7,8 +7,8 @@ Run from the repository root:
 ```bash
 hardware-box inspect-kicad examples/kicad-native/controller.kicad_sch
 hardware-box inspect-kicad examples/kicad-native/controller.kicad_pcb
-hardware-box audit-kicad examples/kicad/bom.csv examples/kicad/netlist.xml \\
-  --schematic examples/kicad-native/controller.kicad_sch \\
+hardware-box audit-kicad examples/kicad/bom.csv examples/kicad/netlist.xml \
+  --schematic examples/kicad-native/controller.kicad_sch \
   --pcb examples/kicad-native/controller.kicad_pcb
 ```
 

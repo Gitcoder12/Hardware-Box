@@ -2,8 +2,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from hardware_box.assets import write_manifest, verify_manifest
-from hardware_box.audit import audit_project
+
+from hardware_box.assets import verify_manifest, write_manifest
+
 
 class AssetManifestTests(unittest.TestCase):
     def test_manifest_round_trip_and_change_detection(self):
@@ -13,6 +14,7 @@ class AssetManifestTests(unittest.TestCase):
             asset = root / 'designs' / 'part.stl'
             asset.write_bytes(b'original model')
             manifest = write_manifest(root)
+            self.assertTrue(manifest.is_file())
             self.assertTrue(verify_manifest(root)['valid'])
             asset.write_bytes(b'changed model')
             result = verify_manifest(root)

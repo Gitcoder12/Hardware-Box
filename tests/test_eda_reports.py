@@ -3,7 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hardware_box.eda_reports import parse_kicad_report, inspect_kicad_report, audit_design_reports
+from hardware_box.eda_reports import (
+    audit_design_reports,
+    inspect_kicad_report,
+    parse_kicad_report,
+)
 
 
 class EdaReportTests(unittest.TestCase):

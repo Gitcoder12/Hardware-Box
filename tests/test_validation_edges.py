@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+
 from hardware_box.validation import validate_device
 
 ROOT = Path(__file__).resolve().parents[1]
