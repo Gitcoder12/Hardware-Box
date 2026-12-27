@@ -1,16 +1,19 @@
 """Repository-level quality audit for device records and asset manifests."""
 from __future__ import annotations
+
 import json
 from pathlib import Path
-from .validation import validate_device
+from typing import Any
+
 from .assets import verify_manifest
+from .validation import validate_device
 
 
-def audit_project(root: str | Path, manifest: str | None = None) -> dict:
+def audit_project(root: str | Path, manifest: str | None = None) -> dict[str, Any]:
     base = Path(root).resolve()
     device_dir = base / 'database' / 'devices'
-    records = []
-    errors = []
+    records: list[str] = []
+    errors: list[str] = []
     if device_dir.exists():
         for path in sorted(device_dir.glob('*.json')):
             try:
@@ -25,11 +28,17 @@ def audit_project(root: str | Path, manifest: str | None = None) -> dict:
     else:
         errors.append('database/devices directory is missing')
 
-    result = {'valid': not errors, 'device_records_checked': len(records), 'valid_records': records, 'errors': errors}
+    result: dict[str, Any] = {
+        'valid': not errors,
+        'device_records_checked': len(records),
+        'valid_records': records,
+        'errors': errors,
+    }
     if manifest:
         try:
-            result['asset_integrity'] = verify_manifest(base, manifest)
-            result['valid'] = result['valid'] and result['asset_integrity']['valid']
+            integrity = verify_manifest(base, manifest)
+            result['asset_integrity'] = integrity
+            result['valid'] = bool(result['valid'] and integrity['valid'])
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             result['valid'] = False
             result['asset_integrity'] = {'valid': False, 'error': str(exc)}

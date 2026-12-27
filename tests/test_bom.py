@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from hardware_box.bom import bom_rows, export_bom_csv
 
 ROOT = Path(__file__).resolve().parents[1]

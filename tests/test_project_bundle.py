@@ -1,6 +1,16 @@
-import tempfile, unittest, zipfile, json
+import json
+import tempfile
+import unittest
+import zipfile
 from pathlib import Path
-from hardware_box.project_bundle import create_bundle, verify_bundle, extract_bundle, BUNDLE_NAME
+
+from hardware_box.project_bundle import (
+    BUNDLE_NAME,
+    create_bundle,
+    extract_bundle,
+    verify_bundle,
+)
+
 
 class BundleTests(unittest.TestCase):
     def test_bundle_roundtrip_and_integrity(self):

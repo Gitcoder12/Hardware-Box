@@ -1,6 +1,15 @@
 """Conservative interface compatibility analysis with structured evidence."""
 from __future__ import annotations
+
+import math
 from typing import Any
+
+
+def _finite_float(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    num = float(value)
+    return num if math.isfinite(num) else None
 
 
 def _interface_map(device: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -34,8 +43,11 @@ def compare_devices(left: dict, right: dict) -> dict:
         elif da is None or db is None:
             unknown.append("direction not declared on both sides")
         for low, high, label in (("voltage_min_v", "voltage_max_v", "voltage range"),):
-            a_lo, a_hi, b_lo, b_hi = a.get(low), a.get(high), b.get(low), b.get(high)
-            if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a_lo, a_hi, b_lo, b_hi)):
+            a_lo = _finite_float(a.get(low))
+            a_hi = _finite_float(a.get(high))
+            b_lo = _finite_float(b.get(low))
+            b_hi = _finite_float(b.get(high))
+            if a_lo is not None and a_hi is not None and b_lo is not None and b_hi is not None:
                 if max(a_lo, b_lo) > min(a_hi, b_hi):
                     issues.append(f"{label} does not overlap")
             else:

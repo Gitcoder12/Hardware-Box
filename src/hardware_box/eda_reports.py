@@ -5,8 +5,8 @@ finding group and never silently drops unconnected or schematic-parity items.
 """
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,6 @@ def _summarise(kind: str, metadata: dict[str, Any], findings: list[dict[str, Any
     excluded = [item for item in findings if item["excluded"]]
     counts = {level: sum(1 for item in active if item["severity"] == level)
               for level in ("error", "warning")}
-    unknown_groups = sorted({item["group"] for item in findings if item["type"] == "unknown"})
     if counts["error"]:
         status = "fail"
     elif counts["warning"] or excluded or ignored_checks:

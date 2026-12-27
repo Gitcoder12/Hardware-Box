@@ -4,6 +4,8 @@ Values are never inferred from a bare number: callers must supply a unit.
 """
 from __future__ import annotations
 
+import math
+
 _FACTORS = {
     "voltage": {"v": 1.0, "mv": 1e-3, "kv": 1e3},
     "current": {"a": 1.0, "ma": 1e-3, "ua": 1e-6},
@@ -14,10 +16,12 @@ _FACTORS = {
 }
 
 
-def convert(value: int | float, from_unit: str, to_unit: str, dimension: str) -> float:
+def convert(value: float, from_unit: str, to_unit: str, dimension: str) -> float:
     """Convert compatible units to a target unit (temperature is delta-only)."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError("value must be a number, not bool")
+    if not math.isfinite(value):
+        raise ValueError("value must be finite")
     units = _FACTORS.get(dimension)
     if not units:
         raise ValueError(f"Unknown dimension: {dimension}")

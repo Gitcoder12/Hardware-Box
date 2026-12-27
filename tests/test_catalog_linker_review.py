@@ -1,5 +1,8 @@
-import json, tempfile, unittest
+import json
+import tempfile
+import unittest
 from pathlib import Path
+
 from hardware_box.catalog import add_component
 from hardware_box.component_linker import link_bom_to_catalog
 from hardware_box.design_review import review_design

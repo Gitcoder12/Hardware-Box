@@ -1,8 +1,19 @@
-import json,tempfile,unittest
+import json
+import sqlite3
+import tempfile
+import unittest
 from pathlib import Path
-from hardware_box.registry import add_device,get_device,list_devices,update_device,delete_device
+
 from hardware_box.compatibility import compare_devices
+from hardware_box.registry import (
+ add_device,
+ delete_device,
+ get_device,
+ list_devices,
+ update_device,
+)
 from hardware_box.validation import validate_device
+
 ROOT=Path(__file__).resolve().parents[1]
 class RegistryTests(unittest.TestCase):
  def setUp(self):
@@ -13,7 +24,7 @@ class RegistryTests(unittest.TestCase):
   add_device(self.db,self.record); self.assertEqual(get_device(self.db,self.record['id']),self.record); self.assertEqual(len(list_devices(self.db)),1); self.assertTrue(delete_device(self.db,self.record['id'])); self.assertIsNone(get_device(self.db,self.record['id']))
  def test_duplicate_rejected(self):
   add_device(self.db,self.record)
-  with self.assertRaises(Exception): add_device(self.db,self.record)
+  with self.assertRaises(sqlite3.IntegrityError): add_device(self.db,self.record)
  def test_update(self):
   add_device(self.db,self.record); changed=dict(self.record); changed['name']='Updated Controller'; update_device(self.db,changed); self.assertEqual(get_device(self.db,changed['id'])['name'],'Updated Controller')
  def test_validation(self): self.assertEqual(validate_device(self.record),[])

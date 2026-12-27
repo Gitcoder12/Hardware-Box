@@ -3,6 +3,7 @@
 This reads exported interchange files; it does not open or modify KiCad projects.
 """
 from __future__ import annotations
+
 import csv
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -36,9 +37,9 @@ def parse_kicad_bom_csv(path: str | Path) -> dict[str, Any]:
             raise ValueError("Could not identify a Value/Component or MPN column")
         grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
         for line_no, row in enumerate(reader, start=2):
-            def get(key: str) -> str:
+            def get(key: str, current_row: dict[str | None, str | None] = row) -> str:
                 col = mapping.get(key)
-                return (row.get(col) or "").strip() if col else ""
+                return (current_row.get(col) or "").strip() if col else ""
             value, mpn, footprint = get("value"), get("mpn"), get("footprint")
             if not value and not mpn:
                 continue

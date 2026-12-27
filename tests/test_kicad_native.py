@@ -29,9 +29,11 @@ class SExpressionParserTests(unittest.TestCase):
 
     def test_rejects_token_count_overflow(self):
         from unittest.mock import patch
-        with patch('hardware_box.kicad_native._MAX_TOKENS', 2):
-            with self.assertRaisesRegex(ValueError, 'token limit'):
-                parse_sexpr('(root value)')
+        with (
+            patch('hardware_box.kicad_native._MAX_TOKENS', 2),
+            self.assertRaisesRegex(ValueError, 'token limit'),
+        ):
+            parse_sexpr('(root value)')
 
     def test_rejects_wrong_file_root(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -139,9 +141,11 @@ class NativeKiCadInspectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'large.kicad_sch'
             path.write_text('(kicad_sch (version 1))', encoding='utf-8')
-            with patch('hardware_box.kicad_native._MAX_FILE_BYTES', 5):
-                with self.assertRaisesRegex(ValueError, 'too large'):
-                    inspect_kicad_native(path)
+            with (
+                patch('hardware_box.kicad_native._MAX_FILE_BYTES', 5),
+                self.assertRaisesRegex(ValueError, 'too large'),
+            ):
+                inspect_kicad_native(path)
 
     def test_legacy_numeric_net_codes_resolve_to_declared_names(self):
         content = """(kicad_pcb (version 20241229) (generator \"pcbnew\")

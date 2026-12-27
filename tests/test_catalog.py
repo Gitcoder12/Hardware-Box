@@ -1,6 +1,10 @@
-import tempfile, unittest
+import sqlite3
+import tempfile
+import unittest
 from pathlib import Path
+
 from hardware_box.catalog import add_component, get_component, search_components
+
 
 class CatalogTests(unittest.TestCase):
     def setUp(self):
@@ -18,7 +22,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(search_components(self.db, 'stm32')), 1)
     def test_duplicate_mpn_rejected(self):
         add_component(self.db, self.item())
-        with self.assertRaises(Exception): add_component(self.db, self.item())
+        with self.assertRaises(sqlite3.IntegrityError): add_component(self.db, self.item())
     def test_required_fields(self):
         with self.assertRaises(ValueError): add_component(self.db, {'mpn': 'X'})
     def test_search_limit_guard(self):

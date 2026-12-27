@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+
 from tools.validators.validate_device import validate
 
 ROOT = Path(__file__).resolve().parents[1]
