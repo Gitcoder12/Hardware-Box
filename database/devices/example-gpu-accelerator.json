@@ -1,0 +1,21 @@
+{
+  "id": "example-gpu-accelerator",
+  "name": "Example AI GPU Accelerator Board",
+  "category": "computing",
+  "manufacturer": "Community Example",
+  "revision": "1.0",
+  "components": [
+    {"name": "AI GPU 3nm Accelerator Die", "quantity": 1, "specifications": {"process": "3nm", "packaging": "CoWoS"}},
+    {"name": "HBM3E 12-Hi Memory Stack", "quantity": 8, "specifications": {"bandwidth_tbps": 8.0}},
+    {"name": "16-Layer ABF Substrate PCB", "quantity": 1, "specifications": {"layers": 16}},
+    {"name": "Copper Vapor Chamber Heatsink", "quantity": 1, "specifications": {"material": "copper"}},
+    {"name": "GaN Power VRM & Rare Earth Cooling Fan", "quantity": 2, "specifications": {"type": "power_thermal"}},
+    {"name": "USB-C Management Microcontroller", "quantity": 1, "specifications": {"interface": "USB-C"}}
+  ],
+  "interfaces": ["PCIe-Gen5", "USB-C", "I2C"],
+  "provenance": {
+    "source": "Illustrative AI hardware record for Hardware-Box x Pipe-Web supply availability analysis; not a real product specification",
+    "license": "CC0-1.0",
+    "verification": "unverified"
+  }
+}

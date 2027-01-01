@@ -27,6 +27,7 @@ from .eda_reports import inspect_kicad_report, audit_design_reports
 from .kicad_checks import run_kicad_checks
 from .cad_mesh import analyze_mesh
 from .tolerance import analyze_tolerance_stack, analyze_clearance_fit, analyze_shaft_hole_fit
+from .pipeweb_bridge import check_design_resource_availability
 
 
 def _read(path: str | Path):
@@ -84,6 +85,7 @@ def main(argv=None):
     p = sub.add_parser("bundle-create", help="Create a portable integrity-checked project ZIP"); p.add_argument("--root", default="."); p.add_argument("--output", default="hardware-box-project.zip")
     p = sub.add_parser("bundle-verify", help="Verify a project bundle before sharing or extraction"); p.add_argument("file")
     p = sub.add_parser("bundle-extract", help="Verify and safely extract a project bundle"); p.add_argument("file"); p.add_argument("destination"); p.add_argument("--overwrite", action="store_true")
+    p = sub.add_parser("check-resources", help="Check global GPU, hardware, and raw-material availability via Pipe-Web flow graph"); p.add_argument("file"); p.add_argument("--dest", default="in-west-south", help="Destination hub ID (e.g. in-west-south, us-west-gulf, eu-rotterdam-eindhoven)"); p.add_argument("--block", default="", help="Comma-separated chokepoints to block (e.g. taiwan_strait,malacca,suez,hormuz)"); p.add_argument("--network", default=None, help="Optional path to Pipe-Web global-resource-network.json"); p.add_argument("--output")
 
     args = parser.parse_args(argv)
     try:
@@ -190,6 +192,18 @@ def main(argv=None):
         elif args.command == "bundle-verify":
             result = verify_bundle(args.file); print(json.dumps(result, indent=2)); return 0 if result["valid"] else 1
         elif args.command == "bundle-extract": print(json.dumps(extract_bundle(args.file, args.destination, args.overwrite), indent=2))
+        elif args.command == "check-resources":
+            blocked = [c.strip() for c in args.block.split(",") if c.strip()]
+            result = check_design_resource_availability(
+                _read(args.file),
+                destination=args.dest,
+                blocked_chokepoints=blocked,
+                network_path=args.network,
+            )
+            if args.output:
+                print("EXPORTED:", _write_json(result, args.output))
+            else:
+                print(json.dumps(result, indent=2))
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr); return 1
     except Exception as exc:
