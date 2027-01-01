@@ -111,3 +111,24 @@ def component(mpn: str):
     if item is None:
         raise HTTPException(404, "Component not found")
     return item
+
+
+@app.post("/resource-availability")
+def resource_availability(payload: dict):
+    from .pipeweb_bridge import check_design_resource_availability
+
+    if not isinstance(payload, dict) or not isinstance(payload.get("record"), dict):
+        raise HTTPException(422, "Provide a JSON object with a 'record' device object")
+    destination = str(payload.get("destination", "in-west-south"))
+    blocked = payload.get("blocked_chokepoints", [])
+    if not isinstance(blocked, list):
+        raise HTTPException(422, "blocked_chokepoints must be a list of strings")
+    try:
+        return check_design_resource_availability(
+            payload["record"],
+            destination=destination,
+            blocked_chokepoints=[str(b) for b in blocked],
+        )
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+

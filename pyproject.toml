@@ -27,6 +27,9 @@ package-dir = {"" = "src"}
 where = ["src"]
 include = ["hardware_box*"]
 
+[tool.setuptools.package-data]
+hardware_box = ["data/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "src"]
